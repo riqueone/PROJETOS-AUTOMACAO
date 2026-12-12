@@ -1,6 +1,7 @@
 //De um apaixonado por tecnologia parte três
 #include <WiFiClient.h>
 #include <ArduinoHttpClient.h>
+#include <ESP8266HTTPClient.h>
 #include <WiFiClientSecureBearSSL.h>
 #include <ESP8266WiFi.h>
 
@@ -14,16 +15,46 @@ bool sinal=false;
 const byte pinLED=2;
 unsigned char conexTemp=100;
 const String domin="script.google.com";
-const String idSheet="AKfycbx2QUAU1Vhba2H1UsWmBi8yztqAacB_1A06ah4NGR_4hrvAPcGeYLjHqucZr8HLT2x-";
+const String idSheet="AKfycbwiff_i75QkZ3Am_YzdYB086x4J9zUP2xNnvCX99QbKGFV9u_3GO1gL0KcSvqwTNmXZ";
 String path="https://"+domin+"/macros/s/"+idSheet+"/exec";
-String resp;
-String url;
+String constantes;
 
 const char* rede = "Dalekinho";
 const char* senha = "banacafalata";
 
 WiFiClientSecure protec; //Por usar o protocolo HTTPS, é necessário algumas credenciais de segurança
 HttpClient http = HttpClient(protec, domin, 443); // 443 é a porta usada pelo protocolo HTTPS
+
+String valoresInit() {
+  std::unique_ptr<BearSSL::WiFiClientSecure> client(new BearSSL::WiFiClientSecure);
+  client->setInsecure(); // Ignora validação de certificado SSL
+
+  HTTPClient http;
+  // Obrigatório para o ESP8266 seguir o redirecionamento 302 do Google Apps Script
+  http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
+
+  String info = "-1"; // -1 indica falha na leitura
+
+  if (http.begin(*client, path)) {
+    int httpCode = http.GET();
+
+    if (httpCode == HTTP_CODE_OK) {
+      String externo = http.getString();
+      externo.trim(); // Remove espaços ou quebras de linha extras
+
+      info = externo;
+    } else {
+      Serial.printf("Erro HTTP: %d (%s)\n", httpCode, http.errorToString(httpCode).c_str());
+      ESP.restart();
+    }
+    http.end();
+  } else {
+    Serial.println("Falha ao iniciar conexão HTTPS.");
+    ESP.restart();
+  }
+
+  return info;
+}
 
 void setup(){
   Serial.begin(115200);
@@ -47,28 +78,12 @@ void setup(){
       }
   }
   Serial.println("| Conectado.");
-  analogWrite(pinLED,40);
+  analogWrite(pinLED,200);
   delay(1000);
 //PRECISO COLETAR AS INFORMAÇÕES DE COTROLE ANTES DE ENTRAR NO LOOP
 //teste
-  url=path+"?temp=66";
-    Serial.println(url);
-  valGet=http.get(url);
-    Serial.println(valGet);
-
-  if (valGet==0){
-    stsRespServ=http.responseStatusCode();
-      if (stsRespServ >= 200 && stsRespServ <= 302) { //Pode até aparentere ser um ERRO quando o servidor do APP SCRIPT responde com um 302, mas o fato é que ele SEMPRE responde com 302!!!!
-        resp=http.responseBody(); //É necessário para fechar a conversa entre o ESP e o servidor.
-          http.endRequest(); //Finaliza e apaga os dados das requisições
-            Serial.println("Disparado :)");
-      } else {
-        Serial.println("Erro no Servidor :/ ->respServ:"+String(stsRespServ));
-      }
-  } else {
-    Serial.println("Conexão Falha :'( ->respGet:"+String(valGet));
-    protec.stop();//Encerra a requisição apagando todos os dados gerados a partir da ultima requisição. MUUUITO IMPORTANTE PARA A ESTABILIDADE A LONGO PRAZO, POIS EM QUEDAS DE CONEXÃO O COMANDO DE RETORNO PODE SER PERDIDO E OS DADOS DE ENTRADA FICARÃO SALVOS NA MEMÓRIA ATÉ CAUSAR UM ERRO QUE CAUSA TODO O TRAVAMENTO DA REDE
-  }
+  constantes=valoresInit()
+  Serial.println(constantes);
 
   digitalWrite(pinLED,HIGH);
 }
