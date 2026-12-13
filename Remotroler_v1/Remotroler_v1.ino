@@ -4,6 +4,7 @@
 #include <ESP8266HTTPClient.h>
 #include <WiFiClientSecureBearSSL.h>
 #include <ESP8266WiFi.h>
+#include <NTPClient.h>
 
 unsigned long agora=0;
 unsigned long antes=0;
@@ -139,7 +140,7 @@ void setup(){
         }
           
       }
-      
+
     cont++;  
     }
 
