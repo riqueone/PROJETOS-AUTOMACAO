@@ -9,11 +9,19 @@ unsigned long agora=0;
 unsigned long antes=0;
 
 int cont=0;
+int pont=0;
+int tLigLamp;
+int tDesLamp;
+int tLigBomb;
+int pDesBomb;
 int valGet;
 int stsRespServ;
+char carac;
+String tex;
+byte tamResp;
 bool sinal=false;
 const byte pinLED=2;
-unsigned char conexTemp=100;
+byte conexTemp=100;
 const String domin="script.google.com";
 const String idSheet="AKfycbwiff_i75QkZ3Am_YzdYB086x4J9zUP2xNnvCX99QbKGFV9u_3GO1gL0KcSvqwTNmXZ";
 String path="https://"+domin+"/macros/s/"+idSheet+"/exec";
@@ -78,12 +86,67 @@ void setup(){
       }
   }
   Serial.println("| Conectado.");
-  analogWrite(pinLED,200);
+  analogWrite(pinLED,240);
   delay(1000);
 //PRECISO COLETAR AS INFORMAÇÕES DE COTROLE ANTES DE ENTRAR NO LOOP
 //teste
-  constantes=valoresInit()
+  constantes=valoresInit();
   Serial.println(constantes);
+  
+  //DECODIFICANDO CONSTANTES
+  cont=0;
+  tamResp=constantes.length();
+
+    while (cont < tamResp){
+      carac = constantes.charAt(cont);
+
+      if (pont==0){
+        if (carac != '_'){
+          tex=tex+carac;
+        } else {
+          tLigLamp=tex.toInt();
+          tex="";
+          pont++;
+        }
+      } else {
+        if (pont==1){
+          if (carac != '_'){
+            tex=tex+carac;
+          } else {
+            tDesLamp=tex.toInt();
+            tex="";
+            pont++;
+          } 
+        } else {
+          if (pont==2){
+            if (carac != '_'){
+              tex=tex+carac;
+            } else {
+              tLigBomb=tex.toInt();
+              tex="";
+              pont++;
+            }
+          } else {
+            if (pont==3){
+              if (carac != '_'){
+                tex=tex+carac;
+              } else {
+                pDesBomb=tex.toInt();
+              }
+            }
+          }
+            
+        }
+          
+      }
+      
+    cont++;  
+    }
+
+  Serial.println("Inicio da Luz: "+String(tLigLamp));
+  Serial.println("Fim da Luz: "+String(tDesLamp));
+  Serial.println("Inicio da Bomba: "+String(tLigBomb));
+  Serial.println("Periodo da Bomba: "+String(pDesBomb));
 
   digitalWrite(pinLED,HIGH);
 }
