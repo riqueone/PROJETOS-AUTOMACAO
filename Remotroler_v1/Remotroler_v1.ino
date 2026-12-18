@@ -175,7 +175,8 @@ void setup(){
   Serial.println("Contador de Minuto: "+String(contMin));
 
   digitalWrite(pinLED,HIGH);
-  antes=millis();
+  antes=0;
+  contMin--; //Descontar a primeira rodada indevida porém aumenta a velocidade de resposta
 }
 
 void loop(){
