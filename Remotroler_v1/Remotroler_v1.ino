@@ -21,6 +21,7 @@ String tex;
 byte tamResp;
 bool sinal=false;
 bool bomb=false;
+bool umaVez=true;
 byte conexTemp=100;
 const String domin="script.google.com";
 const String idSheet="AKfycbwiff_i75QkZ3Am_YzdYB086x4J9zUP2xNnvCX99QbKGFV9u_3GO1gL0KcSvqwTNmXZ";
@@ -175,14 +176,14 @@ void setup(){
   Serial.println("Contador de Minuto: "+String(contMin));
 
   digitalWrite(pinLED,HIGH);
-  antes=0;
   contMin--; //Descontar a primeira rodada indevida porém aumenta a velocidade de resposta
 }
 
 void loop(){
 agora = millis();
   //Relógio interno
-  if(agora-antes>=60000){
+  if(agora-antes>=60000 || umaVez){
+    umaVez=false;
     contMin++;
     Serial.println(contMin);
     if(contMin>1439){
